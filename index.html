@@ -403,6 +403,44 @@ RAYONS.forEach(r=>{
 [["oignon","oignons"],["carotte","carottes"],["tomate","tomates"],["pomme-de-terre","pommes-de-terre"],["courgette","courgettes"],["oeuf","oeufs"]].forEach(([a,b])=>{
   ["Leclerc","Lidl"].forEach(s=>{ if(REF_PRICES[s][b]&&!REF_PRICES[s][a]) REF_PRICES[s][a]=REF_PRICES[s][b]; });
 });
+// --- Tickets de caisse Lidl : prix réels payés (centimes, « prix en baisse » déduits, remises promo non comptées) ---
+// Pour ajouter un ticket : copier un bloc {date, magasin, articles:[[nom dans l'appli, centimes, rayon, libellé du ticket]]}.
+// Du plus ancien au plus récent : le ticket le plus récent l'emporte.
+const TICKETS_LIDL=[
+  {date:"2026-05-17",magasin:"Lidl Sallaumines",articles:[
+    ["Cristaline (bouteille)",19,"bo","Cristaline"],["Lait demi-écrémé",99,"fc","Lait demi-écrémé UHT"],["Compote de pomme",454,"ep","Compote de pomme"],
+    ["Sauce tomate",78,"ep","Sauce tomate cuisinée"],["Sucre en morceaux",121,"ep","Sucre morceaux n°4"],["Papier toilette",350,"mh","2 plis papier toilette"],
+    ["Essuie-tout",227,"mh","Essuie tout 2 plis"],["Pain au chocolat",49,"ep","Pain au chocolat"],["Penne",55,"ep","Penne Rigate"],
+    ["Coquillettes",89,"ep","Coquillettes 1 kg"],["Linguine",90,"ep","Linguine"],["Capsules de café",329,"ep","Capsules de café"],
+    ["Bûche Sainte-Maure",295,"fc","Bûche Sainte Maure"],["Primevère doux",168,"fc","Primevère Doux"],["Tomates cerises",189,"fl","Tomate cerise"],
+    ["Emmental râpé",165,"fc","Emmental râpé"],["Wedges aux herbes",169,"su","Wedges aux herbes"],["Beurre tendre demi-sel",249,"fc","Beurrier tendre demi-sel"],
+    ["Fromage blanc fondu",205,"fc","Fromage blanc fondu"],["Crème fraîche",189,"fc","Crème fraîche 30%"],["Crusti Choc",199,"ep","Crusti Choc 2x100 g"],
+    ["Mozza sticks",340,"su","Mozza sticks"],["Fromage frais",214,"fc","Fromage frais"],["Fromage ail et fines herbes",99,"fc","Spé. ail & herbes"]]},
+  {date:"2026-06-28",magasin:"Lidl Montigny-en-Gohelle",articles:[
+    ["Doo Wap chocolat",349,"ep","Doo Wap chocolat"],["Vittel pêche",129,"bo","Vittel pêche"],["Vittel fraise",129,"bo","Vittel fraise"],
+    ["Pains au lait",105,"ep","Pains au lait"],["Madeleines coquille",159,"ep","Madeleine coquille"],["Kaubo",199,"ep","Kaubo"],
+    ["Mini brownies chocolat",149,"ep","Mini Brownies choco"],["Chips Lay's nature",201,"ep","Lay's chips nature"],["Huile d'olive",565,"ep","Huile d'olive"],
+    ["Kinder Kinderini",279,"ep","Kinder Kinderini"],["Yaourts vanille",202,"fc","Yaourts Vanille"],["Hollywood 2Fresh",215,"ep","Hollywood 2Fresh"],
+    ["Génoise fourrée chocolat",157,"ep","Génoise fourrée choc"]]},
+  {date:"2026-11-14",magasin:"Lidl Sallaumines",articles:[
+    ["Raclette 3 poivres",299,"fc","Raclette 3 poivres"],["Freedent menthe",201,"ep","Freedent menthe vert"],["Ail semoule",89,"ep","Ail semoule"],
+    ["Tenders de poulet",359,"vp","Tenders de poulet"],["Sucettes au chocolat",99,"ep","Sucette au chocolat"],["Lessive",539,"mh","Lessive universel"],
+    ["Jus frais Paradis",299,"bo","Jus frais Paradis"],["Nettoyant ménager javel",115,"mh","Nettoyant mén. javel"],["Raclette avec croûte",385,"fc","Raclette avec croûte"],
+    ["Gaufrettes choco-noisette",199,"ep","Gaufrettes choco-noi"],["Choco bonbons",239,"ep","choco bonbons"],["Barres lait et céréales",249,"ep","Barre lait & céréale"],
+    ["Biscuits chocolat",88,"ep","Biscuit chocolat"],["Chèvre bûchette",157,"fc","Chèvre bûchette 45%"],["Cookies choco noir",129,"ep","Cookies choco noir"],
+    ["Carottes",179,"fl","Carottes sachet 1 kg"],["Champignons de Paris",95,"fl","Champignon blanc"],["Fromage frais à tartiner",135,"fc","Fromage frais à tart"],
+    ["Tomates cerises",99,"fl","Tomate cerise 250 g"],["Poivrons",249,"fl","Poivron rouge 500 g"],["Kaki",79,"fl","Kaki"],["Avocats",99,"fl","Avocat"],
+    ["Brioches rondes",149,"ep","Briochettes rondes"],["Nutella",352,"ep","Nutella T400"],["Clémentines (caissette)",399,"fl","Clémentine caissette"]]}
+];
+const REF_DATES={Leclerc:{},Lidl:{}}; // magasin -> {key: date du prix de référence}
+const REF_LIDL_ORIG={...REF_PRICES.Lidl}; // prix de référence avant les tickets (pour reconnaître un prix saisi à la main)
+TICKETS_LIDL.forEach(t=>t.articles.forEach(([nom,c,rayon])=>{
+  const k=keyOf(nom);
+  if(!CATALOGUE_NOM[k]){ CATALOGUE.push(nom); CATALOGUE_NOM[k]=nom; RAYON_MAP.set(k,rayon); }
+  REF_PRICES.Lidl[k]=c; REF_DATES.Lidl[k]=t.date;
+}));
+// Version des tickets : à changer quand on ajoute un ticket, pour que les nouveaux prix soient enregistrés en ligne
+const TICKETS_LIDL_VERSION="lidlTickets_2026-11-14";
 function guessRayon(key){
   if(RAYON_MAP.has(key)) return RAYON_MAP.get(key);
   if(/tomate|pomme|poire|banane|orange|citron|salade|oignon|ail|echalote|carotte|courgette|poivron|aubergine|concombre|poireau|brocoli|chou|haricot-vert|champignon|avocat|fraise|kiwi|melon|raisin|persil|coriandre|menthe|epinard|patate|radis|celeri|endive|courge|potiron/.test(key)) return "fl";
@@ -787,7 +825,7 @@ const priceOf=(key,s)=>{
   const saved=produits[key]?.prix?.[s];
   if(saved) return saved;
   const ref=REF_PRICES[s]?.[key];
-  if(ref) return {c:ref,d:"2026-11-10",ref:true};
+  if(ref) return {c:ref,d:REF_DATES[s]?.[key]||"2026-11-10",ref:true};
   return null;
 };
 function platCost(p,st=store){
@@ -1457,6 +1495,23 @@ function seedBasePlats(){
   b.commit().catch(()=>{seeding=false});
 }
 
+// Prix des tickets Lidl : enregistrés en ligne une seule fois par version, sans écraser un prix saisi plus récent
+function seedTicketsLidl(){
+  const last={};
+  TICKETS_LIDL.forEach(t=>t.articles.forEach(([nom,c])=>{last[keyOf(nom)]={nom,c,d:t.date};}));
+  fs.collection("produits").get({source:"server"}).then(snap=>{
+    const cur=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));
+    const b=fs.batch();
+    Object.entries(last).forEach(([k,a])=>{
+      const saved=cur[k]?.prix?.Lidl;
+      if(saved&&saved.d&&saved.d>a.d&&saved.c!==REF_LIDL_ORIG[k]) return; // prix saisi à la main plus récent : on le garde
+      b.set(fs.collection("produits").doc(k),{nom:cur[k]?.nom||a.nom,prix:{Lidl:{c:a.c,d:a.d}}},{merge:true});
+    });
+    b.set(fs.collection("reglages").doc("courses"),{[TICKETS_LIDL_VERSION]:true},{merge:true});
+    return b.commit();
+  }).catch(()=>{});
+}
+
 function render(){
   renderStores(); renderOften();
   if(tab==="liste") renderList(); else if(tab==="menus") renderMenus(); else renderPlats();
@@ -1486,7 +1541,8 @@ function start(){
     const x=d.exists?d.data():{}; extraStores=x.magasins||[]; storeList=Array.isArray(x.listeMagasins)?x.listeMagasins:null; render()},()=>{}));
   // Plats de base enrichis (v2) + Recettes Jow sans jambon + Prix E.Leclerc & Lidl : on vérifie en ligne s'ils ont déjà été ajoutés
   fs.collection("reglages").doc("courses").get({source:"server"})
-    .then(d=>{ if(!(d.exists&&d.data().basePlatsV2&&d.data().leclercPricesV1&&d.data().lidlPricesV1&&d.data().kidsRecipesV1&&d.data().noHamJowV1)) seedBasePlats(); })
+    .then(d=>{ if(!(d.exists&&d.data().basePlatsV2&&d.data().leclercPricesV1&&d.data().lidlPricesV1&&d.data().kidsRecipesV1&&d.data().noHamJowV1)) seedBasePlats();
+      if(!(d.exists&&d.data()[TICKETS_LIDL_VERSION])) seedTicketsLidl(); })
     .catch(()=>{});
 }
 </script>
