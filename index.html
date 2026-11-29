@@ -838,7 +838,7 @@ function guessEmoji(nom){
 // Enrichit automatiquement un plat existant avec les métadonnées Marmiton/Jow/CuisineAZ/HelloFresh
 function enrichPlat(p){
   const b=BASE_PLATS_BY_ID[p.id]||BASE_PLATS_BY_KEY[keyOf(p.nom)];
-  if(b&&/jambon|lardon|croque-monsieur/i.test(p.nom+" "+(p.ingredients||[]).join(" "))) return {...b};
+  if(b&&!p.perso&&/jambon|lardon|croque-monsieur/i.test(p.nom+" "+(p.ingredients||[]).join(" "))) return {...b};
   const hasQty=Array.isArray(p.ingredients)&&p.ingredients.some(x=>/\d/.test(x));
   const etapes=Array.isArray(p.etapes)&&p.etapes.length?p.etapes:(b?.etapes||[]);
   const resume=Array.isArray(p.resume)&&p.resume.length?p.resume:(b?.resume||etapes.slice(0,3));
@@ -1500,7 +1500,7 @@ function openEditPlat(p){
     const seen=new Set(), ingredients=$("pIng").value.split(/\n/).map(s=>s.replace(/^[-•*\s]+/,"").trim())
       .filter(s=>{const k=keyOf(parseEntry(s).nom); if(!s||seen.has(k)) return false; seen.add(k); return true});
     const etapes=$("pEtapes").value.split(/\n/).map(s=>s.replace(/^\d+[.)\s-]+|^[-•*\s]+/,"").trim()).filter(Boolean);
-    const data={nom,emoji,temps,portions,tags:[...selTags],ingredients,etapes};
+    const data={nom,emoji,temps,portions,tags:[...selTags],ingredients,etapes,perso:true}; // perso : recette créée par la famille, toujours affichée
     (p?fs.collection("plats").doc(p.id).set(data):fs.collection("plats").add(data)).catch(fail("Enregistrement"));
     closeSheet(); toast(`${nom} enregistré`);
   });
@@ -1579,7 +1579,7 @@ function start(){
   const map=s=>s.docs.map(d=>({id:d.id,...d.data()}));
   unsub.push(fs.collection("courses").onSnapshot(s=>{items=map(s);render();done()},err));
   unsub.push(fs.collection("produits").onSnapshot(s=>{produits=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render();done()},err));
-  unsub.push(fs.collection("plats").onSnapshot(s=>{plats=map(s).map(enrichPlat).filter(p=>!/jambon|lardon/i.test(p.nom+" "+(p.ingredients||[]).join(" ")));render();done()},err));
+  unsub.push(fs.collection("plats").onSnapshot(s=>{plats=map(s).map(enrichPlat).filter(p=>p.perso||!/jambon|lardon/i.test(p.nom+" "+(p.ingredients||[]).join(" "))); /* on masque le jambon des recettes fournies, pas des recettes de la famille */render();done()},err));
   unsub.push(fs.collection("menus").onSnapshot(s=>{menus=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render();done()},err));
   unsub.push(fs.collection("reglages").doc("courses").onSnapshot(d=>{
     const x=d.exists?d.data():{}; extraStores=x.magasins||[]; storeList=Array.isArray(x.listeMagasins)?x.listeMagasins:null; render()},()=>{}));
