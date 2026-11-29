@@ -432,15 +432,54 @@ const TICKETS_LIDL=[
     ["Tomates cerises",99,"fl","Tomate cerise 250 g"],["Poivrons",249,"fl","Poivron rouge 500 g"],["Kaki",79,"fl","Kaki"],["Avocats",99,"fl","Avocat"],
     ["Brioches rondes",149,"ep","Briochettes rondes"],["Nutella",352,"ep","Nutella T400"],["Clémentines (caissette)",399,"fl","Clémentine caissette"]]}
 ];
+// --- Tickets de caisse E.Leclerc (Loison-sous-Lens) : prix unitaires payés, en centimes ---
+const TICKETS_LECLERC=[
+  {date:"2026-10-31",magasin:"E.Leclerc Loison-sous-Lens",articles:[
+    ["Tomates cerises",129,"fl","Tomate cerise rge souv extra"],["Bananes",79,"fl","Banane Eco+ 4 doigts"],["Concombre",159,"fl","Concombre"],
+    ["Olives noires dénoyautées",152,"ep","Olive noire dénoyau. Tramier 150 g"],["Tartines petit-déjeuner",159,"ep","Tartine pt déj nat 410 g Jacquet"],["Colorant alimentaire jaune",159,"ep","Colorant jaune liquide"],
+    ["Céréales Nestlé Crunch",284,"ep","Nestlé Crunch céréales 375 g"],["Ketchup",85,"ep","Ketchup Eco+ 560 g"],["Concentré de tomates",115,"ep","Double concentré tomate tube 200 g"],
+    ["Cookies tout chocolat",129,"ep","Cookies tout choco + pépites"],["Barquettes au chocolat",89,"ep","Barquettes au chocolat 120 g"],["Croquettes chaton",107,"au","Croquettes chaton Lycat 400 g"],
+    ["Mini goûters ronds chocolat",109,"ep","Mini goûters ronds choco 168 g"],["Galettes de blé (wraps)",195,"ep","6 wraps de blé nature 350 g"],
+    ["Cristaline pétillante 1,5 L",32,"bo","Cristaline pétillante 1,5 L"],["Cristaline (pack 12 x 50 cl)",187,"bo","Eau Cristaline pack 12x50 cl"],["Jus d'orange",199,"bo","Pur jus d'orange sans pulpe 1 L"],
+    ["Cidou pomme",162,"bo","Cidou amour de fruits pomme"],["Cidou ananas coco",164,"bo","Cidou amour fruits ananas coco"],["Essuie-tout",374,"mh","Essuie-tout blanc x6"],
+    ["Papier toilette humide",125,"mh","Papier toilette humide x50"],["Saucisses halal",165,"vp","500 g Regal saucisses"],["Saucisson sec volaille-bœuf",284,"vp","Saucisson sec volaille/bœuf 170 g"],
+    ["Pâte feuilletée",75,"fc","Pâte feuilletée déroulée 230 g"],["Pâte à pizza",127,"fc","Pâte à pizza rectangle 385 g"],["La Snaki halal",198,"vp","La Snaki l'originale halal"],
+    ["Petits Filous",226,"fc","P'tits Filous panaché 12x50 g"],["Emmental râpé",142,"fc","Emmental râpé Eco+ 200 g"],["Fromage fondu burger",108,"fc","Fromage fondu burger x10"],
+    ["Lait (pack de 6)",557,"fc","Lait 1er prix x6"],["Yaourts à boire",227,"fc","Yaourts à boire multiparfums"],["Fromage à tartiner",179,"fc","From. à tartiner 300 g Les Croisés"],
+    ["Cheddar râpé",239,"fc","Cheddar râpé 200 g"],["Œufs",276,"fc","Œufs frais sol x12"],["Crème semi-épaisse",246,"fc","Crème semi-épaisse 18% 3x20 cl"]]},
+  {date:"2026-11-05",magasin:"E.Leclerc Loison-sous-Lens",articles:[
+    ["Tomates cerises",99,"fl","Tomate cerise 200 g"],["Salade",159,"fl","Salade laitue verte"],["Huile de tournesol",162,"ep","Huile tournesol Eco+ 1 L"],
+    ["Cookies nougatine chocolat",132,"ep","Cookies nougatine chocolat"],["Cookies tout chocolat",129,"ep","Cookies tout choco + pépites"],["Biscuits fourrés chocolat",123,"ep","Biscuits fourrés choco x12"],
+    ["Gâteau tout chocolat",218,"ep","Gâteau tout chocolat 300 g P'tit Déli"],["Gourdes de purée de fruits",409,"ep","Purée gourde parfums variés"],["Linguine",90,"ep","Linguine 500 g"],
+    ["Kinder Bueno",421,"ep","Kinder Bueno x5"],["Cristaline (pack 12 x 50 cl)",188,"bo","Eau Cristaline pack 12x50 cl"],["Cristaline 1,5 L (pack de 6)",114,"bo","Cristaline 1,5 L sixpack"],
+    ["Mouchoirs",240,"mh","Mouchoirs pocket 24x9"],["Masque cheveux Franck Provost",490,"mh","Masque nutrition Provost 400 ml"],["Shampooing Franck Provost",442,"mh","Shampooing expert réparation 500 ml"],
+    ["Allumettes de volaille fumée",197,"vp","Allumettes volaille fumée 2x75 g"],["Beurre demi-sel",136,"fc","Plaquette beurre 1/2 sel 200 g"],["Crème fraîche",146,"fc","Crème fraîche Délisse 15%"]]},
+  {date:"2026-11-16",magasin:"E.Leclerc Loison-sous-Lens",articles:[
+    ["Capsules de café L'Or",860,"ep","L'Or Espresso Forza 30 capsules"],["Cristaline (pack 12 x 50 cl)",188,"bo","Eau Cristaline pack 12x50 cl"],["Cristaline 1,5 L (pack de 6)",114,"bo","Cristaline 1,5 L sixpack"],
+    ["Jus d'ananas (6 x 20 cl)",247,"bo","Jus ananas Jafaden 6x20 cl"],["Coton",179,"mh","Cotons maxi carrés 80"],["Cotons ovales",169,"mh","Maxi ovale aloe vera 60"],
+    ["Déodorant",271,"mh","Déo Nivea invisible 200 ml"],["Crème Nivea",396,"mh","Crème soin hydratante Nivea 375 ml"],["Protège-slips",188,"mh","Always protège-slips x26"]]},
+  {date:"2026-11-24",magasin:"E.Leclerc Loison-sous-Lens",articles:[
+    ["Clémentines",154,"fl","Clémentine"],["Houmous",285,"fc","Houmous graines de sésame 175 g"],["Échalotes",99,"fl","Échalote filet 500 g"],
+    ["Bananes",169,"fl","Banane 5 doigts"],["Salade",129,"fl","Salade laitue verte"],["Demi-baguettes (x4)",150,"ep","Demi baguette x4"],
+    ["Pizza Merveillosa thon",218,"su","Pizza Merveillosa thon 335 g"],["Pizza Ristorante végétale",282,"su","Pizza Dr. Oetker Ristorante végé"],["Pizza Ristorante margherita",285,"su","Pizza Ristorante margherita"],
+    ["Piccolinis 3 fromages",293,"su","Piccolinis 3 fromages 9x30 g"],["Craquinettes chocolat",155,"ep","Craquinettes chocolat"],["Chips Lay's emmental",134,"ep","Chips Lay's emmental 135 g"],
+    ["Huile de tournesol",162,"ep","Huile tournesol Eco+ 1 L"],["Cookies tout chocolat",129,"ep","Cookies tout choco + pépites"],["Barres chocolat au lait (x10)",269,"ep","10 choco barres lait P'tit Déli"],
+    ["Brownies chocolat (x8)",149,"ep","8 brownies choco P'tit Déli"],["Pâtée pour chat (x24)",695,"au","Menus gourmands viande sauce x24"],["Delicioso (x10)",253,"ep","Delicioso format familial x10"],
+    ["Jus d'orange",199,"bo","Pur jus d'orange sans pulpe 1 L"],["Tropico orange ananas",159,"bo","Tropico original 1,25 L"],["Essuie-tout",374,"mh","Essuie-tout blanc x6"],
+    ["Papier toilette",433,"mh","Mimosa rose x24"],["Blanc de poulet cuit fumé",296,"vp","8 tranches blanc de poulet fumé"],["Emmental râpé",142,"fc","Emmental râpé Eco+ 200 g"],
+    ["Beurre demi-sel",136,"fc","Plaquette beurre 1/2 sel 200 g"],["Beurre",132,"fc","Plaquette beurre doux 60%"],["Œufs",275,"fc","Boîte de 12 œufs"],
+    ["Dessert chocolat Délisse",193,"fc","Dessert choco Délisse"],["Fromage frais vanille (8 x 100 g)",285,"fc","Fromage frais vanille 8x100 g"],["Fromage fondu et gressins (x8)",299,"fc","Fromage fondu et gressins x8"]]}
+];
+const TICKETS={Lidl:TICKETS_LIDL,Leclerc:TICKETS_LECLERC};
 const REF_DATES={Leclerc:{},Lidl:{}}; // magasin -> {key: date du prix de référence}
-const REF_LIDL_ORIG={...REF_PRICES.Lidl}; // prix de référence avant les tickets (pour reconnaître un prix saisi à la main)
-TICKETS_LIDL.forEach(t=>t.articles.forEach(([nom,c,rayon])=>{
+const REF_ORIG={Lidl:{...REF_PRICES.Lidl},Leclerc:{...REF_PRICES.Leclerc}}; // prix de référence avant les tickets (pour reconnaître un prix saisi à la main)
+Object.entries(TICKETS).forEach(([mag,list])=>list.forEach(t=>t.articles.forEach(([nom,c,rayon])=>{
   const k=keyOf(nom);
   if(!CATALOGUE_NOM[k]){ CATALOGUE.push(nom); CATALOGUE_NOM[k]=nom; RAYON_MAP.set(k,rayon); }
-  REF_PRICES.Lidl[k]=c; REF_DATES.Lidl[k]=t.date;
-}));
+  REF_PRICES[mag][k]=c; REF_DATES[mag][k]=t.date;
+})));
 // Version des tickets : à changer quand on ajoute un ticket, pour que les nouveaux prix soient enregistrés en ligne
-const TICKETS_LIDL_VERSION="lidlTickets_2026-11-14";
+const TICKETS_VERSION="tickets_2026-11-24";
 function guessRayon(key){
   if(RAYON_MAP.has(key)) return RAYON_MAP.get(key);
   if(/tomate|pomme|poire|banane|orange|citron|salade|oignon|ail|echalote|carotte|courgette|poivron|aubergine|concombre|poireau|brocoli|chou|haricot-vert|champignon|avocat|fraise|kiwi|melon|raisin|persil|coriandre|menthe|epinard|patate|radis|celeri|endive|courge|potiron/.test(key)) return "fl";
@@ -1495,19 +1534,24 @@ function seedBasePlats(){
   b.commit().catch(()=>{seeding=false});
 }
 
-// Prix des tickets Lidl : enregistrés en ligne une seule fois par version, sans écraser un prix saisi plus récent
-function seedTicketsLidl(){
+// Prix des tickets (Lidl, Leclerc) : enregistrés en ligne une seule fois par version, sans écraser un prix saisi à la main plus récent
+function seedTickets(){
   const last={};
-  TICKETS_LIDL.forEach(t=>t.articles.forEach(([nom,c])=>{last[keyOf(nom)]={nom,c,d:t.date};}));
+  Object.entries(TICKETS).forEach(([mag,list])=>list.forEach(t=>t.articles.forEach(([nom,c])=>{const k=keyOf(nom);(last[k]=last[k]||{nom})[mag]={c,d:t.date};})));
   fs.collection("produits").get({source:"server"}).then(snap=>{
     const cur=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));
     const b=fs.batch();
     Object.entries(last).forEach(([k,a])=>{
-      const saved=cur[k]?.prix?.Lidl;
-      if(saved&&saved.d&&saved.d>a.d&&saved.c!==REF_LIDL_ORIG[k]) return; // prix saisi à la main plus récent : on le garde
-      b.set(fs.collection("produits").doc(k),{nom:cur[k]?.nom||a.nom,prix:{Lidl:{c:a.c,d:a.d}}},{merge:true});
+      const prix={};
+      ["Lidl","Leclerc"].forEach(mag=>{
+        if(!a[mag]) return;
+        const saved=cur[k]?.prix?.[mag];
+        if(saved&&saved.d&&saved.d>a[mag].d&&saved.c!==REF_ORIG[mag][k]) return;
+        prix[mag]=a[mag];
+      });
+      if(Object.keys(prix).length) b.set(fs.collection("produits").doc(k),{nom:cur[k]?.nom||a.nom,prix},{merge:true});
     });
-    b.set(fs.collection("reglages").doc("courses"),{[TICKETS_LIDL_VERSION]:true},{merge:true});
+    b.set(fs.collection("reglages").doc("courses"),{[TICKETS_VERSION]:true},{merge:true});
     return b.commit();
   }).catch(()=>{});
 }
@@ -1542,7 +1586,7 @@ function start(){
   // Plats de base enrichis (v2) + Recettes Jow sans jambon + Prix E.Leclerc & Lidl : on vérifie en ligne s'ils ont déjà été ajoutés
   fs.collection("reglages").doc("courses").get({source:"server"})
     .then(d=>{ if(!(d.exists&&d.data().basePlatsV2&&d.data().leclercPricesV1&&d.data().lidlPricesV1&&d.data().kidsRecipesV1&&d.data().noHamJowV1)) seedBasePlats();
-      if(!(d.exists&&d.data()[TICKETS_LIDL_VERSION])) seedTicketsLidl(); })
+      if(!(d.exists&&d.data()[TICKETS_VERSION])) seedTickets(); })
     .catch(()=>{});
 }
 </script>
