@@ -1556,6 +1556,28 @@ function seedTickets(){
   }).catch(()=>{});
 }
 
+// --- Recettes de la famille ajoutées depuis l'appli (enregistrées une seule fois en ligne, toujours affichées) ---
+const RECETTES_FAMILLE=[
+  {id:"famille-croque-monsieur", nom:"Croque-monsieur", emoji:"🥪", temps:20, portions:4, tags:["Enfants","Rapide","Familial","Four"], perso:true,
+    ingredients:["8 tranches de Pain de mie","4 tranches de Jambon de dinde","8 tranches de Fromage à croque-monsieur","20 cl de Crème fraîche","30 g de Beurre"],
+    resume:["Beurrer le pain de mie sur une face.","Garnir de crème fraîche, fromage et jambon de dinde.","Cuire 10 à 12 min au four à 200 °C."],
+    etapes:[
+      "Préchauffe le four à 200 °C (ou fais chauffer l'appareil à croque-monsieur).",
+      "Beurre les tranches de pain de mie sur une seule face.",
+      "Pose 4 tranches face beurrée vers le bas et étale un peu de crème fraîche sur le dessus.",
+      "Ajoute 1 tranche de fromage, 1 tranche de jambon de dinde, puis 1 autre tranche de fromage.",
+      "Referme avec les 4 autres tranches, face beurrée vers l'extérieur, et nappe le dessus d'une cuillère de crème fraîche.",
+      "Fais cuire 10 à 12 minutes au four (ou 4 à 5 minutes dans l'appareil), jusqu'à ce que ce soit bien doré."
+    ]}
+];
+const RECETTES_FAMILLE_VERSION="recettesFamille_croque_v1";
+function seedRecettesFamille(){
+  const b=fs.batch();
+  RECETTES_FAMILLE.forEach(r=>{const {id,...data}=r; b.set(fs.collection("plats").doc(id),data,{merge:true});});
+  b.set(fs.collection("reglages").doc("courses"),{[RECETTES_FAMILLE_VERSION]:true},{merge:true});
+  b.commit().catch(()=>{});
+}
+
 function render(){
   renderStores(); renderOften();
   if(tab==="liste") renderList(); else if(tab==="menus") renderMenus(); else renderPlats();
@@ -1586,7 +1608,8 @@ function start(){
   // Plats de base enrichis (v2) + Recettes Jow sans jambon + Prix E.Leclerc & Lidl : on vérifie en ligne s'ils ont déjà été ajoutés
   fs.collection("reglages").doc("courses").get({source:"server"})
     .then(d=>{ if(!(d.exists&&d.data().basePlatsV2&&d.data().leclercPricesV1&&d.data().lidlPricesV1&&d.data().kidsRecipesV1&&d.data().noHamJowV1)) seedBasePlats();
-      if(!(d.exists&&d.data()[TICKETS_VERSION])) seedTickets(); })
+      if(!(d.exists&&d.data()[TICKETS_VERSION])) seedTickets();
+      if(!(d.exists&&d.data()[RECETTES_FAMILLE_VERSION])) seedRecettesFamille(); })
     .catch(()=>{});
 }
 </script>
