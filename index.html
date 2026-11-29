@@ -238,7 +238,7 @@ details.others summary::-webkit-details-marker{display:none}
 <div class="wrap" id="appView" hidden>
   <!-- LISTE -->
   <section class="page" id="p-liste" aria-label="Liste de courses">
-    <div class="lt"><h1>Ma Liste</h1></div>
+    <div class="lt"><h1>Ma Liste</h1><button class="act" id="exportNotes" type="button" aria-label="Exporter la liste vers Notes">📤 Notes</button></div>
     <p class="status" id="status" hidden></p>
 
     <div class="sec">
@@ -1058,6 +1058,34 @@ function renderList(){
   $("cartNote").textContent=known.length<cart.length?`${cart.length-known.length} article${cart.length-known.length>1?"s":""} sans prix chez ${store}.`:"";
   renderCompare();
 }
+
+// --- Export de la liste vers Notes (feuille de partage du téléphone, sinon copie) ---
+function listeTexte(){
+  const todo=items.filter(i=>!i.coche);
+  const jour=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const lignes=[`🛒 Courses du ${jour}`,""];
+  RAYONS.forEach(r=>{
+    const arr=todo.filter(i=>rayonOf(i.key)===r.id).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+    if(!arr.length) return;
+    lignes.push(`${r.ico} ${r.nom}`);
+    arr.forEach(i=>{const q=i.detail||(Q(i)>1?"×"+Q(i):"");lignes.push(`◻️ ${i.nom}${q?" ("+q+")":""}`);});
+    lignes.push("");
+  });
+  const known=todo.filter(i=>priceOf(i.key,store)), sum=known.reduce((s,i)=>s+priceOf(i.key,store).c*Q(i),0);
+  if(known.length) lignes.push(`💶 Estimation chez ${store} : ${fmt(sum)}${known.length<todo.length?" (sans "+plural(todo.length-known.length,"article")+" sans prix)":""}`);
+  return lignes.join("\n").trim();
+}
+function exportCopie(txt){
+  const show=()=>{openSheet(`<h3>Ma liste pour Notes</h3><p class="note">Sélectionne le texte, copie-le, puis colle-le dans une note.</p><textarea class="field" id="exportTxt" rows="12" readonly style="background:var(--surface)">${esc(txt)}</textarea><div class="btns one"><button type="button" class="btn" data-close>Fermer</button></div>`);setTimeout(()=>{const t=$("exportTxt");if(t){t.focus();t.select();}},60);};
+  try{navigator.clipboard.writeText(txt).then(()=>toast("Liste copiée : ouvre Notes et colle-la"),show);}catch(e){show();}
+}
+$("exportNotes").onclick=()=>{
+  if(!items.some(i=>!i.coche)){toast("La liste est vide.",{err:true});return}
+  const txt=listeTexte();
+  if(navigator.share){
+    navigator.share({title:"Courses",text:txt}).catch(e=>{if(e&&e.name!=="AbortError")exportCopie(txt);});
+  } else exportCopie(txt);
+};
 
 // Glisser vers la gauche : à moitié = bouton Supprimer ; jusqu'au bout = supprimé (avec Annuler)
 const OPEN=96; let lastSwipe=0;
