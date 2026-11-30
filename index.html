@@ -174,7 +174,7 @@ textarea.field{resize:vertical;line-height:1.45}
 .timer-pill{align-self:flex-start;border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
 .timer-pill.run{background:var(--pos-soft);color:var(--pos)}
 /* === BARRE D'ONGLETS DU BAS === */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:540px;z-index:20;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--sep);border-radius:26px;box-shadow:0 12px 32px rgba(15,52,28,.16);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:6px 8px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:540px;z-index:20;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--sep);border-radius:26px;box-shadow:0 12px 32px rgba(15,52,28,.16);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:6px 8px}
 .tab{position:relative;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:11px;font-weight:700;color:var(--muted)}
 .tab svg{width:24px;height:24px}
 .tab[aria-selected="true"]{color:var(--accent)}
@@ -307,6 +307,13 @@ details.others summary::-webkit-details-marker{display:none}
   </section>
 
   <!-- RECETTES -->
+  <section class="page" id="p-articles" aria-label="Tous les articles" hidden>
+    <div class="lt"><h1>Articles</h1><span class="act" id="artCount" style="background:transparent;padding:0"></span></div>
+    <input class="field" id="artSearch" style="background:var(--surface)" placeholder="🔍 Chercher un article (ex. lait, chips…)" aria-label="Chercher un article">
+    <div class="stores" id="artFilters"></div>
+    <p class="note" id="artNote" style="margin:0 4px"></p>
+    <div class="aisles" id="artWrap"></div>
+  </section>
   <section class="page" id="p-recettes" aria-label="Recettes" hidden>
     <div class="lt"><h1>Recettes</h1><button class="act" id="newPlat" type="button">+ Nouvelle</button></div>
     <input class="field" id="platSearch" style="background:var(--surface)" placeholder="🔍 Plat ou ingrédient (ex. saumon, poulet…)" aria-label="Rechercher une recette">
@@ -320,6 +327,8 @@ details.others summary::-webkit-details-marker{display:none}
   <button class="tab" role="tab" data-p="liste" aria-selected="true">
     <span class="tab-badge" id="tabBadge" hidden>0</span>
     <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 14 5l9 7.5v9.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9.5Z"/><path d="M11 24v-7h6v7"/></svg>Liste</button>
+  <button class="tab" role="tab" data-p="articles" aria-selected="false">
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h3l2.6 12.5h11L23 9H8.2"/><circle cx="11" cy="22" r="1.7"/><circle cx="19" cy="22" r="1.7"/></svg>Articles</button>
   <button class="tab" role="tab" data-p="menus" aria-selected="false">
     <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="20" height="18" rx="3"/><path d="M4 11h20M9 3.5v5M19 3.5v5"/></svg>Menus</button>
   <button class="tab" role="tab" data-p="recettes" aria-selected="false">
@@ -905,7 +914,7 @@ $("sheet").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches(
 // --- Onglets ---
 function setTab(t){tab=t;
   $("tabbar").querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===t));
-  ["liste","menus","recettes"].forEach(p=>$("p-"+p).hidden=p!==t); render(); window.scrollTo(0,0)}
+  ["liste","articles","menus","recettes"].forEach(p=>$("p-"+p).hidden=p!==t); render(); window.scrollTo(0,0)}
 $("tabbar").onclick=e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.p)};
 
 // --- Magasins ---
@@ -1124,6 +1133,51 @@ const onListClick=e=>{
   else if(act==="price") openPrice(i);
 };
 [$("todoWrap"),$("cart")].forEach(l=>{bindSwipe(l);l.addEventListener("click",onListClick)});
+
+// --- Onglet Articles : tous les articles connus, avec leur prix, à cocher pour la liste ---
+let artFilter="hors", artQuery="";
+const ART_FILTERS=[["hors","Hors recettes"],["tous","Tous"],["liste","Déjà sur ma liste"]];
+function recetteKeys(){
+  const s=new Set();
+  plats.forEach(p=>(p.ingredients||[]).forEach(raw=>{const e=parseEntry(raw);if(e.nom)s.add(keyOf(e.nom));}));
+  return s;
+}
+function renderArticles(){
+  const inRec=recetteKeys(), onList=new Map(items.filter(i=>!i.coche).map(i=>[i.key,i]));
+  const keys=new Set([...Object.keys(CATALOGUE_NOM),...Object.keys(produits),...items.map(i=>i.key)]);
+  const q=keyOf(artQuery), stores=allStores();
+  const nomOf=k=>produits[k]?.nom||CATALOGUE_NOM[k]||items.find(i=>i.key===k)?.nom||k;
+  let list=[...keys].filter(k=>k&&k!=="article").map(k=>({k,nom:nomOf(k)}));
+  if(q&&q!=="article") list=list.filter(a=>keyOf(a.nom).includes(q));
+  else if(artFilter==="hors") list=list.filter(a=>!inRec.has(a.k)||onList.has(a.k));
+  else if(artFilter==="liste") list=list.filter(a=>onList.has(a.k));
+  $("artFilters").innerHTML=ART_FILTERS.map(([id,l])=>`<button type="button" class="pill sm" data-f="${id}" aria-pressed="${artFilter===id}">${l}</button>`).join("");
+  $("artCount").textContent=plural(onList.size,"article")+" sur la liste";
+  $("artNote").textContent=q&&q!=="article"?`Recherche dans tous les articles.`:artFilter==="hors"?"Les articles qui ne sont pas dans tes recettes. Coche ce qu'il te faut : il va dans la liste.":"";
+  if(!list.length){$("artWrap").innerHTML=`<div class="group"><p class="empty">${q?"Aucun article ne correspond. Tu peux l'ajouter depuis l'onglet Liste.":"Aucun article ici."}</p></div>`;return}
+  $("artWrap").innerHTML=RAYONS.map(r=>{
+    const arr=list.filter(a=>rayonOf(a.k)===r.id).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+    if(!arr.length) return "";
+    return `<div class="aisle"><div class="aisle-hd"><span>${r.ico} ${esc(r.nom)}</span><small>${arr.length}</small></div><div class="group">${arr.map(a=>{
+      const it=onList.get(a.k), p=priceOf(a.k,store);
+      let best=null; stores.forEach(s=>{const x=priceOf(a.k,s); if(x&&(!best||x.c<best.c)) best={...x,s};});
+      const info=[];
+      if(best&&p&&best.s!==store&&best.c<p.c) info.push(`moins cher chez ${esc(best.s)} : ${fmt(best.c)}`);
+      if(!p&&best) info.push(`${esc(best.s)} : ${fmt(best.c)}`);
+      if(inRec.has(a.k)) info.push("dans tes recettes");
+      if(it&&Q(it)>1) info.push(`×${Q(it)} sur la liste`);
+      return `<label class="chk"><input type="checkbox" data-k="${esc(a.k)}" ${it?"checked":""}><span class="t"><span>${esc(a.nom)}</span>${info.length?`<small><br>${info.join(" · ")}</small>`:""}</span><span class="q">${p?fmt(p.c):"—"}</span></label>`;
+    }).join("")}</div></div>`;
+  }).join("");
+}
+$("artFilters").onclick=e=>{const b=e.target.closest("[data-f]"); if(!b) return; artFilter=b.dataset.f; renderArticles();};
+$("artSearch").addEventListener("input",e=>{artQuery=e.target.value; renderArticles();});
+$("artWrap").addEventListener("change",e=>{
+  const c=e.target.closest("input[data-k]"); if(!c) return;
+  const k=c.dataset.k, it=items.find(i=>i.key===k&&!i.coche);
+  if(c.checked){ if(!it){const r=addItem(produits[k]?.nom||CATALOGUE_NOM[k]||k,{qty:1}); if(r) toast(`${r.nom} ajouté à la liste`);} }
+  else if(it) removeItem(it.id);
+});
 
 // Comparateur : total estimé de la liste dans chaque magasin + comparaison à panier égal
 function renderCompare(){
@@ -1608,7 +1662,7 @@ function seedRecettesFamille(){
 
 function render(){
   renderStores(); renderOften();
-  if(tab==="liste") renderList(); else if(tab==="menus") renderMenus(); else renderPlats();
+  if(tab==="liste") renderList(); else if(tab==="articles") renderArticles(); else if(tab==="menus") renderMenus(); else renderPlats();
 }
 
 // --- Données en direct ---
