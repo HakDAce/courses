@@ -274,6 +274,7 @@ details.others summary::-webkit-details-marker{display:none}
     <div class="sec">
       <div class="sh">
         <span>À acheter <strong id="todoCount" style="font-weight:700;text-transform:none"></strong></span>
+        <button type="button" class="sh-act" id="checkAllBtn" hidden>✓ Tout cocher</button>
       </div>
       <div id="todoWrap"></div>
       <p class="foot" id="swipeHint">Touche un article pour le cocher. Glisse-le vers la gauche pour le supprimer.</p>
@@ -288,6 +289,8 @@ details.others summary::-webkit-details-marker{display:none}
       <p class="foot" id="cartNote"></p>
       <button class="btn primary" id="finishBtn" type="button">Terminer les courses →</button>
     </div>
+
+    <button class="btn danger" id="clearAllBtn" type="button" hidden>🗑 Vider toute la liste</button>
   </section>
 
   <!-- MENUS -->
@@ -1059,6 +1062,9 @@ function renderList(){
   }
 
   $("swipeHint").hidden=!todo.length;
+  $("checkAllBtn").hidden=todo.length<2;
+  $("clearAllBtn").hidden=!items.length;
+  if(!clearArmed) $("clearAllBtn").textContent=`🗑 Vider toute la liste (${plural(items.length,"article")})`;
   $("cartSec").hidden=!cart.length;
   $("cart").innerHTML=cart.map(rowHtml).join("");
   const known=cart.filter(i=>priceOf(i.key,store)), sum=known.reduce((s,i)=>s+priceOf(i.key,store).c*Q(i),0);
@@ -1120,6 +1126,30 @@ function removeItem(id){
   fs.collection("courses").doc(id).delete().catch(fail("Suppression"));
   toast(`${i.nom} supprimé`,{undo:()=>fs.collection("courses").doc(id).set(data).catch(fail("Annulation"))});
 }
+// Tout cocher d'un coup (tout passe dans le panier)
+$("checkAllBtn").onclick=()=>{
+  const todo=items.filter(i=>!i.coche); if(!todo.length) return;
+  const b=fs.batch(); let t=Date.now();
+  todo.forEach(i=>b.update(fs.collection("courses").doc(i.id),{coche:true,tc:t++}));
+  b.commit().catch(fail("Mise à jour"));
+  toast(`${plural(todo.length,"article")} dans le panier`,{undo:()=>{
+    const u=fs.batch(); todo.forEach(i=>u.update(fs.collection("courses").doc(i.id),{coche:false})); u.commit().catch(fail("Annulation"))}});
+};
+// Vider toute la liste en une fois (2 touches pour confirmer, puis « Annuler » pendant 5 s)
+let clearArmed=false, clearT;
+$("clearAllBtn").onclick=()=>{
+  if(!items.length) return;
+  if(!clearArmed){
+    clearArmed=true; $("clearAllBtn").textContent="Toucher encore pour tout supprimer";
+    clearTimeout(clearT); clearT=setTimeout(()=>{clearArmed=false;renderList()},4000); return;
+  }
+  clearArmed=false; clearTimeout(clearT);
+  const saved=items.map(({id,...data})=>({id,data}));
+  for(let k=0;k<saved.length;k+=400){ const b=fs.batch(); saved.slice(k,k+400).forEach(x=>b.delete(fs.collection("courses").doc(x.id))); b.commit().catch(fail("Suppression")); }
+  toast(`Liste vidée (${plural(saved.length,"article")})`,{undo:()=>{
+    for(let k=0;k<saved.length;k+=400){ const b=fs.batch(); saved.slice(k,k+400).forEach(x=>b.set(fs.collection("courses").doc(x.id),x.data)); b.commit().catch(fail("Annulation")); }}});
+};
+
 const onListClick=e=>{
   if(Date.now()-lastSwipe<400) return;
   const a=e.target.closest("[data-act]"); const row=e.target.closest(".row"); if(!row) return;
